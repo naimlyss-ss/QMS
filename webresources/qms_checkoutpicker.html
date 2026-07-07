@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="utf-8">
+<title>Check Out</title>
+
+<style>
+
+body {
+    font-family: Segoe UI, Arial, sans-serif;
+    margin: 20px;
+    background: #f5f5f5;
+}
+
+h2 {
+    margin-bottom: 15px;
+}
+
+.table-container {
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.reason-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.reason-row label {
+    margin-right: 12px;
+    font-weight: 600;
+}
+
+.reason-row select {
+    padding: 8px 10px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    min-width: 220px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #0078d4;
+    color: white;
+}
+
+tr:hover {
+    background: #f1f7ff;
+}
+
+button {
+    padding: 10px 18px;
+    margin-right: 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+#btnConfirm {
+    background: #107c10;
+    color: white;
+}
+
+#btnConfirm:disabled {
+    background: #cccccc;
+    cursor: not-allowed;
+}
+
+#btnCancel {
+    background: #a80000;
+    color: white;
+}
+
+.actions {
+    margin-top: 15px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Select Bookings to Check Out</h2>
+
+<div class="table-container">
+
+    <div class="reason-row">
+        <label for="checkoutReason">Check Out Reason:</label>
+        <select id="checkoutReason">
+            <option value="normal">Normal Check Out</option>
+            <option value="passedAway">Pet Passed Away</option>
+        </select>
+    </div>
+
+    <div id="bookingContainer">
+        Loading bookings...
+    </div>
+
+</div>
+
+<div class="actions">
+
+    <button id="btnConfirm" disabled>
+        Confirm Check Out
+    </button>
+
+    <button id="btnCancel">
+        Cancel
+    </button>
+
+</div>
+
+<script src="ClientGlobalContext.js.aspx"></script>
+<script src="qms_checkoutpicker.js"></script>
+
+</body>
+
+</html>

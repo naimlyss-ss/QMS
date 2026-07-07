@@ -1,0 +1,115 @@
+var QMSBookingButtonRules = {
+
+    getApplicationId: function (PrimaryControl) {
+        if (!PrimaryControl) {
+            return null;
+        }
+
+        if (PrimaryControl.data &&
+            PrimaryControl.data.entity &&
+            typeof PrimaryControl.data.entity.getId === "function") {
+            var id = PrimaryControl.data.entity.getId();
+            return id ? id.replace("{", "").replace("}", "") : null;
+        }
+
+        if (typeof PrimaryControl.getId === "function") {
+            var id = PrimaryControl.getId();
+            return id ? id.replace("{", "").replace("}", "") : null;
+        }
+
+        if (typeof PrimaryControl.getGrid === "function") {
+            var grid = PrimaryControl.getGrid();
+            if (grid && typeof grid.getSelectedRows === "function") {
+                var rows = grid.getSelectedRows();
+                if (rows && typeof rows.getLength === "function" && rows.getLength() > 0) {
+                    var row = rows.get(0);
+                    if (row && row.getData && row.getData().getEntity) {
+                        var entity = row.getData().getEntity();
+                        if (entity && typeof entity.getId === "function") {
+                            var id = entity.getId();
+                            return id ? id.replace("{", "").replace("}", "") : null;
+                        }
+                    }
+                }
+            }
+        }
+
+        return null;
+    },
+
+    getBookings: function (applicationId) {
+
+        if (!applicationId) return [];
+
+        var result = [];
+        var req = new XMLHttpRequest();
+
+        var url = Xrm.Utility.getGlobalContext().getClientUrl()
+            + "/api/data/v9.2/qms_bookings"
+            + "?$select=qms_bookingstatus"
+            + "&$filter=_qms_application_value eq '" + applicationId + "'";
+
+        req.open("GET", false);
+
+        req.setRequestHeader("OData-MaxVersion", "4.0");
+        req.setRequestHeader("OData-Version", "4.0");
+        req.setRequestHeader("Accept", "application/json");
+
+        req.onreadystatechange = function () {
+            if (req.readyState === 4) {
+                if (req.status === 200) {
+                    var response = JSON.parse(req.responseText);
+                    result = response.value || [];
+                }
+            }
+        };
+
+        req.send();
+
+        return result;
+    },
+
+canCheckIn: function (PrimaryControl) {
+
+    var appId = QMSBookingButtonRules.getApplicationId(PrimaryControl);
+    var bookings = QMSBookingButtonRules.getBookings(appId);
+
+    for (var i = 0; i < bookings.length; i++) {
+        if (bookings[i].qms_bookingstatus === 0) {
+            return true;
+        }
+    }
+
+    return false;
+},
+
+canCheckOut: function (PrimaryControl) {
+
+    var appId = QMSBookingButtonRules.getApplicationId(PrimaryControl);
+    var bookings = QMSBookingButtonRules.getBookings(appId);
+
+    for (var i = 0; i < bookings.length; i++) {
+        if (bookings[i].qms_bookingstatus === 1) {
+            return true;
+        }
+    }
+
+    return false;
+},
+
+canCompleteQuarantine: function (PrimaryControl) {
+
+    var appId = QMSBookingButtonRules.getApplicationId(PrimaryControl);
+    var bookings = QMSBookingButtonRules.getBookings(appId);
+
+    if (!bookings || bookings.length === 0) return false;
+
+    for (var i = 0; i < bookings.length; i++) {
+        if (bookings[i].qms_bookingstatus !== 3) {
+            return false;
+        }
+    }
+
+    return true;
+}
+};
